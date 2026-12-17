@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- 공용 헤더: th:replace="~{fragments/layout :: header}" -->
+<header class="site-header" th:fragment="header">
+    <div class="site-header__inner">
+        <a class="flow__brand" th:href="@{/}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/>
+            </svg>
+            Spring Security
+        </a>
+
+        <nav class="site-nav" aria-label="주요 메뉴">
+            <a th:href="@{/notice}">공지사항</a>
+            <a th:href="@{/mypage}">마이페이지</a>
+            <a th:href="@{/admin}">회원 관리</a>
+        </nav>
+
+        <!-- sec:authorize : 현재 사용자의 인증/권한 상태에 따라 렌더링 -->
+        <div class="whoami" sec:authorize="isAnonymous()">
+            <a class="btn-sm" th:href="@{/loginSecurity}">로그인</a>
+            <a class="btn-sm btn-sm--fill" th:href="@{/signup}">회원가입</a>
+        </div>
+
+        <div class="whoami" sec:authorize="isAuthenticated()">
+            <span><span sec:authentication="name">user</span>님</span>
+            <span class="role" th:each="authority : ${#authentication.authorities}" th:text="${authority.authority}">ROLE_USER</span>
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="btn-sm">로그아웃</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- 메뉴 상태 표시: th:replace="~{fragments/layout :: state(${허용여부}, '잠김 문구')}"
+     화면 표시용일 뿐이고, 실제 차단은 SecurityConfig 가 한다 -->
+<th:block th:fragment="state(allowed, lockedText)">
+    <span class="menu__state menu__state--open" th:if="${allowed}">들어갈 수 있음</span>
+    <span class="menu__state menu__state--locked" th:unless="${allowed}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+        <span th:text="${lockedText}">잠김</span>
+    </span>
+</th:block>
+
+</body>
+</html>

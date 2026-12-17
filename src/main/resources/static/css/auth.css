@@ -1,0 +1,271 @@
+/* 로그인 · 회원가입 공용 스타일 */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+:root {
+    --paper: #f1f4f6;
+    --surface: #ffffff;
+    --ink: #17212b;
+    --ink-soft: #4a5a6a;
+    --rule: #d3dbe2;
+    --brass: #b07d2b;
+    --brass-light: #e7c98f;
+    --error: #b42318;
+    --error-bg: #fdecea;
+    --ok: #1e6b47;
+    --ok-bg: #e6f4ec;
+
+    --font: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 레이아웃 ---------- */
+.auth {
+    display: grid;
+    grid-template-columns: minmax(300px, 420px) 1fr;
+    min-height: 100vh;
+}
+
+.flow {
+    background: var(--ink);
+    color: #dfe6ec;
+    padding: 56px 44px;
+    display: flex;
+    flex-direction: column;
+}
+
+.flow__brand {
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    color: #fff;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.flow__brand svg { color: var(--brass-light); }
+
+.flow__title {
+    margin: auto 0 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #a9b6c2;
+}
+
+/* 실제 요청 처리 순서 */
+.steps {
+    list-style: none;
+    margin: 0 0 auto;
+    padding: 0;
+    counter-reset: step;
+}
+
+.steps li {
+    position: relative;
+    padding: 0 0 22px 40px;
+    counter-increment: step;
+}
+
+.steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--brass);
+    color: var(--brass-light);
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    z-index: 1;
+}
+
+/* 단계 사이 연결선 */
+.steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 11.5px;
+    top: 26px;
+    bottom: 0;
+    width: 1.5px;
+    background: #3a4856;
+}
+
+.steps code {
+    display: block;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #fff;
+    word-break: break-all;
+}
+
+.steps span {
+    display: block;
+    font-size: 13.5px;
+    color: #93a2b0;
+}
+
+/* 로그인 실패 시 실패한 단계 표시 */
+.steps li.is-failed::before {
+    border-color: #f97066;
+    background: #f97066;
+    color: var(--ink);
+}
+
+.steps li.is-failed code { color: #fda29b; }
+
+/* ---------- 폼 영역 ---------- */
+.panel {
+    display: flex;
+    align-items: center;
+    padding: 56px 24px;
+}
+
+.panel__inner {
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+.panel h1 {
+    margin: 0 0 6px;
+    font-size: 34px;
+    line-height: 1.2;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+}
+
+.panel__lead {
+    margin: 0 0 32px;
+    color: var(--ink-soft);
+}
+
+/* 알림 메시지 */
+.notice {
+    margin: 0 0 24px;
+    padding: 12px 14px;
+    border-left: 3px solid;
+    border-radius: 0 6px 6px 0;
+    font-size: 14.5px;
+}
+
+.notice--error { color: var(--error); background: var(--error-bg); border-color: var(--error); }
+.notice--ok    { color: var(--ok);    background: var(--ok-bg);    border-color: var(--ok); }
+.notice--info  { color: var(--ink);   background: #e8edf1;         border-color: var(--ink-soft); }
+
+/* 입력 */
+.field { margin-bottom: 20px; }
+
+.field label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.field input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--rule);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    transition: border-color .15s;
+}
+
+.field input:hover { border-color: #b3bfca; }
+
+.field input:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px var(--brass-light);
+}
+
+.field input[aria-invalid="true"] { border-color: var(--error); }
+
+.field__hint,
+.field__error {
+    margin: 6px 0 0;
+    font-size: 13px;
+}
+
+.field__hint  { color: var(--ink-soft); }
+.field__error { color: var(--error); }
+.field__error:empty { display: none; }
+
+/* 버튼 */
+.btn {
+    width: 100%;
+    height: 50px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.btn:hover { background: #2a3846; }
+
+.btn:focus-visible {
+    outline: 3px solid var(--brass);
+    outline-offset: 2px;
+}
+
+.btn:disabled { background: #7d8a96; cursor: progress; }
+
+.switch {
+    margin: 28px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-size: 14.5px;
+}
+
+.switch a {
+    color: var(--ink);
+    font-weight: 650;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--brass);
+    text-decoration-thickness: 2px;
+}
+
+.switch a:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+/* ---------- 반응형 ---------- */
+@media (max-width: 860px) {
+    .auth { grid-template-columns: 1fr; }
+    .panel { order: 1; padding: 40px 20px; align-items: flex-start; }
+    .flow { order: 2; padding: 36px 24px; }
+    .flow__brand { display: none; }
+    .flow__title { margin-top: 0; }
+    .panel h1 { font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

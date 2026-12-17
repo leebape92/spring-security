@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spring Security</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body th:with="authed=${#authorization.expression('isAuthenticated()')},
+               admin=${#authorization.expression('hasRole(''ADMIN'')')}">
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="page">
+    <h1>어떤 메뉴에 들어갈 수 있나요?</h1>
+    <p class="page__lead">
+        메뉴마다 필요한 권한이 다릅니다. 권한이 없는 메뉴를 누르면 Spring Security가 요청을 막고,
+        로그인 화면이나 접근 거부 화면으로 보냅니다.
+    </p>
+
+    <!-- 현재 사용자의 단계: 비로그인 → 로그인 사용자 → 관리자 -->
+    <ol class="ladder" aria-label="내 접근 단계">
+        <li th:classappend="${!authed} ? 'is-current' : 'is-reached'">
+            <strong>누구나 <span class="you" th:if="${!authed}">현재</span></strong>
+            <code>permitAll()</code>
+        </li>
+        <li th:classappend="${authed and !admin} ? 'is-current' : (${admin} ? 'is-reached' : '')">
+            <strong>로그인 사용자 <span class="you" th:if="${authed and !admin}">현재</span></strong>
+            <code>authenticated()</code>
+        </li>
+        <li th:classappend="${admin} ? 'is-current'">
+            <strong>관리자 <span class="you" th:if="${admin}">현재</span></strong>
+            <code>hasRole("ADMIN")</code>
+        </li>
+    </ol>
+
+    <div class="menus">
+
+        <!-- 누구나 -->
+        <section class="menu-group" aria-labelledby="g-public">
+            <h2 id="g-public">누구나</h2>
+            <p class="menu-group__rule">permitAll()</p>
+            <ul class="menu-list">
+                <li>
+                    <a th:href="@{/notice}">
+                        <span class="menu__name">공지사항</span>
+                        <span class="menu__desc">서비스 소식과 변경 사항</span>
+                        <code class="menu__path">GET /notice</code>
+                        <span class="menu__state menu__state--open">들어갈 수 있음</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/signup}">
+                        <span class="menu__name">회원가입</span>
+                        <span class="menu__desc">아이디와 비밀번호로 계정 만들기</span>
+                        <code class="menu__path">GET /signup</code>
+                        <span class="menu__state menu__state--open">들어갈 수 있음</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/loginSecurity}">
+                        <span class="menu__name">로그인</span>
+                        <span class="menu__desc">로그인한 상태면 메인으로 이동</span>
+                        <code class="menu__path">GET /loginSecurity</code>
+                        <span class="menu__state menu__state--open">들어갈 수 있음</span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+
+        <!-- 로그인 사용자 -->
+        <section class="menu-group" aria-labelledby="g-auth">
+            <h2 id="g-auth">로그인 사용자</h2>
+            <p class="menu-group__rule">authenticated()</p>
+            <ul class="menu-list">
+                <li>
+                    <a th:href="@{/mypage}">
+                        <span class="menu__name">마이페이지</span>
+                        <span class="menu__desc">내 계정 정보와 세션 확인</span>
+                        <code class="menu__path">GET /mypage</code>
+                        <span th:replace="~{fragments/layout :: state(${authed}, '로그인 필요')}"></span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+
+        <!-- 관리자 -->
+        <section class="menu-group" aria-labelledby="g-admin">
+            <h2 id="g-admin">관리자</h2>
+            <p class="menu-group__rule">hasRole("ADMIN")</p>
+            <ul class="menu-list">
+                <li>
+                    <a th:href="@{/admin}">
+                        <span class="menu__name">회원 관리</span>
+                        <span class="menu__desc">가입한 회원 목록과 권한</span>
+                        <code class="menu__path">GET /admin</code>
+                        <span th:replace="~{fragments/layout :: state(${admin}, '관리자만')}"></span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/user/getUserList}">
+                        <span class="menu__name">회원 목록 API</span>
+                        <span class="menu__desc">같은 목록을 JSON으로 응답</span>
+                        <code class="menu__path">GET /user/getUserList</code>
+                        <span th:replace="~{fragments/layout :: state(${admin}, '관리자만')}"></span>
+                    </a>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
+
+</body>
+</html>

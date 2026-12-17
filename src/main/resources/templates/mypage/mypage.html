@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>마이페이지</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="page">
+    <h1>마이페이지</h1>
+    <p class="page__lead">로그인한 사용자만 볼 수 있는 화면입니다. (authenticated)</p>
+
+    <h2>내 계정</h2>
+    <dl class="info">
+        <dt>아이디</dt>       <dd th:text="${user.username}">user</dd>
+        <dt>권한</dt>         <dd th:text="${user.role}">ROLE_USER</dd>
+        <dt>계정 상태</dt>    <dd th:text="${user.locked} ? '잠김' : (${user.enabled} ? '사용 중' : '비활성')">사용 중</dd>
+        <dt>세션 유지 시간</dt><dd th:text="|요청이 없으면 ${sessionTimeoutSeconds}초 뒤 로그아웃|">60초</dd>
+    </dl>
+
+    <p class="page__lead">
+        권한이 바뀌어도 이미 로그인한 세션에는 바로 반영되지 않습니다. 다시 로그인하면 새 권한이 적용됩니다.
+    </p>
+</main>
+</body>
+</html>

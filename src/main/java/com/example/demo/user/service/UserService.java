@@ -1,73 +1,61 @@
 package com.example.demo.user.service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.example.demo.user.dto.SignupRequest;
 import com.example.demo.user.dto.UserDTO;
 import com.example.demo.user.entity.UserEntity;
+import com.example.demo.user.exception.DuplicateUsernameException;
+import com.example.demo.user.exception.UserNotFoundException;
 import com.example.demo.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class UserService {
-	
-	private final UserRepository userRepository;
-	private final PasswordEncoder passwordEncoder;
-    
-	
-	//Stream 방식
-//    public List<UserDTO> findUserList() {
-//		List<UserEntity> findAllUser = userRepository.findAll();
-//	
-//		List<UserDTO> userDTOs = findAllUser.stream() //findAllUser 스트림으로 변환
-//		        .map(UserDTO::fromUserEntity) //Entity -> DTO 변환
-//		        .collect(Collectors.toList()); //변환된 값 리스트로 수집
-//	
-//		return userDTOs;
-//    }
-    
-    
-    //for문 방식
+
+    /** 회원가입 시 기본 권한. SimpleGrantedAuthority 는 null/빈 문자열을 허용하지 않으므로 반드시 값이 있어야 한다. */
+    public static final String DEFAULT_ROLE = "ROLE_USER";
+
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
     public List<UserDTO> getUserList() {
-    	List<UserEntity> userEntityList = userRepository.findAll();
-    	List<UserDTO> result = new ArrayList<>();
-    	
-    	for (UserEntity data : userEntityList) {
-    	    UserDTO userDTO = UserDTO.fromUserEntity(data);
-    	    result.add(userDTO);
-    	}
-
-    	return result;
+        return userRepository.findAll().stream()
+                .map(UserDTO::fromUserEntity) // Entity → DTO 변환
+                .toList();
     }
 
-    
-    public UserDTO getUser(UserDTO userDTO) {
-        UserEntity userEntity = userRepository.findById(userDTO.getId())
-            .orElseThrow(() -> new RuntimeException("User not found"));
-
-        // Entity → DTO 변환
-        UserDTO result = new UserDTO();
-        result.setId(userEntity.getId());
-        result.setUsername(userEntity.getUsername());
-        result.setRole(userEntity.getRole());
-
-        return result;
+    public UserDTO getUser(Long id) {
+        return userRepository.findById(id)
+                .map(UserDTO::fromUserEntity)
+                .orElseThrow(() -> new UserNotFoundException(id));
     }
-    
-    public void saveUser(UserDTO userDTO) {
-    	System.out.println("userDTO ::: " + userDTO);
-    	
-    	UserEntity userEntity = new UserEntity();
-    	userEntity.setUsername(userDTO.getUsername());
-    	userEntity.setPassword(passwordEncoder.encode(userDTO.getPassword()));
-        userRepository.save(userEntity);
-        System.out.println("User saved");
-    }
-	
 
+    @Transactional
+    public UserDTO signup(SignupRequest request) {
+        if (!request.password().equals(request.passwordConfirm())) {
+            throw new IllegalArgumentException("비밀번호가 서로 다릅니다.");
+        }
+        if (userRepository.existsByUsername(request.username())) {
+            throw new DuplicateUsernameException(request.username());
+        }
+
+        UserEntity userEntity = new UserEntity();
+        userEntity.setUsername(request.username());
+        userEntity.setPassword(passwordEncoder.encode(request.password())); // BCrypt 해시로 저장
+        userEntity.setRole(DEFAULT_ROLE);
+
+        UserEntity saved = userRepository.save(userEntity);
+        log.info("[UserService] 회원가입 완료 - username : {}", saved.getUsername());
+        return UserDTO.fromUserEntity(saved);
+    }
 }

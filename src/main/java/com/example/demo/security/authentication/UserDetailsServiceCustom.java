@@ -1,4 +1,4 @@
-package com.example.demo.security;
+package com.example.demo.security.authentication;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -14,7 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class CustomUserDetailsService implements UserDetailsService {
+public class UserDetailsServiceCustom implements UserDetailsService {
 
     private final UserRepository userRepository;
 
@@ -30,6 +30,6 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         log.debug("[CustomUserDetailsService] 사용자 조회 성공, username = {}", userEntity.getUsername());
 
-        return new CustomUserDetails(userEntity);
+        return new UserDetailsCustom(userEntity);
     }
 }

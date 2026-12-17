@@ -1,0 +1,287 @@
+/* 인덱스 · 메뉴 화면 공용 스타일 (색·글꼴·입력·버튼은 auth.css 를 그대로 사용) */
+@import url("auth.css");
+
+/* ---------- 헤더 ---------- */
+.site-header {
+    background: var(--ink);
+    color: #dfe6ec;
+}
+
+.site-header__inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.site-header .flow__brand { margin-right: auto; }
+
+.site-nav { display: flex; gap: 4px; }
+
+.site-nav a {
+    color: #c3ced8;
+    text-decoration: none;
+    font-size: 14.5px;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.site-nav a:hover { color: #fff; background: #263442; }
+.site-nav a:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+
+.whoami {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.whoami form { margin: 0; }
+
+.role {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--brass);
+    color: var(--brass-light);
+    font-family: var(--mono);
+    font-size: 12px;
+}
+
+.btn-sm {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1px solid #3a4856;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.btn-sm:hover { background: #263442; }
+.btn-sm:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+.btn-sm--fill { background: var(--brass-light); border-color: var(--brass-light); color: var(--ink); }
+.btn-sm--fill:hover { background: #f0d9ab; }
+
+/* ---------- 본문 ---------- */
+.page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 56px 24px 80px;
+}
+
+.page h1 {
+    margin: 0 0 8px;
+    font-size: 38px;
+    line-height: 1.2;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+}
+
+.page__lead {
+    margin: 0 0 40px;
+    max-width: 60ch;
+    color: var(--ink-soft);
+    font-size: 17px;
+}
+
+.page h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    letter-spacing: -0.01em;
+}
+
+/* ---------- 접근 단계 사다리 (현재 사용자 위치 표시) ---------- */
+.ladder {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0 0 56px;
+    padding: 0;
+    list-style: none;
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+}
+
+.ladder li {
+    padding: 18px 20px;
+    border-left: 1.5px solid var(--ink);
+    color: var(--ink-soft);
+}
+
+.ladder li:first-child { border-left: 0; }
+
+.ladder strong {
+    display: block;
+    color: var(--ink);
+    font-size: 16px;
+}
+
+.ladder code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+}
+
+/* 현재 사용자가 도달한 단계 */
+.ladder li.is-reached { background: #f7efe0; }
+.ladder li.is-current { background: var(--ink); color: #c3ced8; }
+.ladder li.is-current strong { color: #fff; }
+.ladder li.is-current .you {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--brass-light);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    vertical-align: 2px;
+}
+
+/* ---------- 메뉴 그룹 ---------- */
+.menus {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+}
+
+.menu-group h2 { margin-bottom: 2px; }
+
+.menu-group__rule {
+    margin: 0 0 14px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-soft);
+}
+
+.menu-list { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
+
+.menu-list a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.menu-list a:hover .menu__name { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.menu-list a:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; border-radius: 4px; }
+
+.menu__name { font-weight: 650; }
+
+.menu__desc {
+    grid-column: 1;
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+
+.menu__path {
+    grid-column: 1;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: #7d8a96;
+}
+
+.menu__state {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.menu__state--open   { color: var(--ok); }
+.menu__state--locked { color: var(--error); }
+
+/* ---------- 표 / 정보 ---------- */
+.info {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0;
+    margin: 0 0 32px;
+    max-width: 560px;
+    border-top: 1.5px solid var(--ink);
+}
+
+.info dt, .info dd {
+    margin: 0;
+    padding: 12px 4px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.info dt { color: var(--ink-soft); padding-right: 32px; }
+.info dd { font-weight: 600; }
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    font-size: 15px;
+}
+
+.table th, .table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+}
+
+.table th {
+    border-bottom: 1.5px solid var(--ink);
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+
+.table td.num { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+
+.notice-list { list-style: none; margin: 0; padding: 0; max-width: 720px; border-top: 1.5px solid var(--ink); }
+.notice-list li { padding: 16px 4px; border-bottom: 1px solid var(--rule); }
+.notice-list time { display: block; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.notice-list strong { display: block; margin: 2px 0 4px; }
+.notice-list p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+
+/* 403 */
+.denied__code {
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--error);
+    font-weight: 700;
+}
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.actions .btn { width: auto; padding: 0 22px; margin: 0; display: inline-flex; align-items: center; text-decoration: none; }
+.btn--ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+.btn--ghost:hover { background: #e3e8ec; }
+
+/* ---------- 반응형 ---------- */
+@media (max-width: 860px) {
+    .site-header .flow__brand { display: inline-flex; } /* auth.css 의 모바일 규칙이 숨기지 않도록 */
+    .site-nav { display: none; }
+    .menus { grid-template-columns: 1fr; gap: 40px; }
+    .page { padding-top: 36px; }
+    .page h1 { font-size: 30px; }
+}
+
+@media (max-width: 560px) {
+    .ladder { grid-template-columns: 1fr; }
+    .ladder li { border-left: 0; border-top: 1.5px solid var(--ink); }
+    .ladder li:first-child { border-top: 0; }
+    .whoami .role { display: none; }
+}

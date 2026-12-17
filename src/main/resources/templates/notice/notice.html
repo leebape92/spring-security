@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>공지사항</title>
+    <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="page">
+    <h1>공지사항</h1>
+    <p class="page__lead">로그인하지 않아도 볼 수 있는 화면입니다. (permitAll)</p>
+
+    <!-- 예시 데이터: 게시판 기능을 만들면 DB 조회로 바꾼다 -->
+    <ul class="notice-list">
+        <li>
+            <time datetime="2026-12-16">2026.12.16</time>
+            <strong>메뉴별 접근 권한을 적용했습니다</strong>
+            <p>마이페이지는 로그인한 사용자만, 회원 관리는 관리자만 들어갈 수 있습니다.</p>
+        </li>
+        <li>
+            <time datetime="2026-12-16">2026.12.16</time>
+            <strong>회원가입을 열었습니다</strong>
+            <p>가입하면 일반 사용자(ROLE_USER) 권한이 주어집니다.</p>
+        </li>
+        <li>
+            <time datetime="2026-12-16">2026.12.16</time>
+            <strong>한 계정은 한 곳에서만 로그인됩니다</strong>
+            <p>다른 곳에서 같은 계정으로 로그인하면 먼저 로그인한 쪽이 로그아웃됩니다.</p>
+        </li>
+    </ul>
+</main>
+</body>
+</html>
