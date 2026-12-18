@@ -39,22 +39,21 @@ public class AuthenticationProviderCustom implements AuthenticationProvider {
         UserDetails userDetails = userDetailsServiceCustom.loadUserByUsername(username);
         log.info("userDetails ::: {}", userDetails);
 
-        // 1) 비밀번호 검증
-        //    비밀번호를 먼저 확인하므로, 비밀번호를 모르는 사람에게는 계정 잠김/비활성 여부가 노출되지 않는다.
-        if (!passwordEncoder.matches(rawPassword, userDetails.getPassword())) {
-            log.warn("[CustomAuthenticationProvider] 비밀번호 불일치 - username : {}", username);
-            throw new BadCredentialsException("비밀번호가 일치하지 않습니다.");
+        // 1) 계정 잠금 검증을 먼저
+        if (!userDetails.isAccountNonLocked()) {
+            log.warn("계정 잠김 - username : {}", username);
+            throw new LockedException("계정이 잠겨 있습니다.");
         }
 
-        // 2) 계정 잠금 검증 - isAccountNonLocked() : true = 잠기지 않음, false = 잠김
-        if (!userDetails.isAccountNonLocked()) {
-            log.warn("[CustomAuthenticationProvider] 계정 잠김 - username : {}", username);
-            throw new LockedException("계정이 잠겨 있습니다.");
+        // 2) 비밀번호 검증
+        if (!passwordEncoder.matches(rawPassword, userDetails.getPassword())) {
+            log.warn("비밀번호 불일치 - username : {}", username);
+            throw new BadCredentialsException("비밀번호가 일치하지 않습니다.");
         }
 
         // 3) 계정 활성화 검증 - isEnabled() : true = 활성, false = 비활성
         if (!userDetails.isEnabled()) {
-            log.warn("[CustomAuthenticationProvider] 계정 비활성화 - username : {}", username);
+            log.warn("계정 비활성화 - username : {}", username);
             throw new DisabledException("계정이 비활성화 되어 있습니다.");
         }
 
@@ -62,6 +61,8 @@ public class AuthenticationProviderCustom implements AuthenticationProvider {
 
         // 인증 완료 토큰 반환 (3개 인자 생성자 = authenticated=true)
         // credentials 를 null 로 넘겨 토큰에 평문 비밀번호가 남지 않게 한다.
+        
+
         return new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
     }
     

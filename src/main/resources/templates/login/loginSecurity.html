@@ -29,15 +29,15 @@
                 <span>아이디·비밀번호를 꺼내 인증 토큰 생성</span>
             </li>
             <li th:classappend="${loginErrorMessage != null} ? 'is-failed'">
-                <code>CustomAuthenticationProvider</code>
+                <code>AuthenticationProviderCustom</code>
                 <span>DB 조회 → BCrypt 비교 → 잠금·활성 확인</span>
             </li>
             <li th:if="${loginErrorMessage == null}">
-                <code>CustomLoginSuccessHandler</code>
+                <code>LoginSuccessHandlerCustom</code>
                 <span>세션에 인증 정보 저장 후 들어가려던 메뉴나 인덱스로 이동</span>
             </li>
             <li th:if="${loginErrorMessage != null}" class="is-failed">
-                <code>CustomLoginFailureHandler</code>
+                <code>LoginFailureHandlerCustom</code>
                 <span>실패 사유를 세션에 담아 이 화면으로 이동</span>
             </li>
         </ol>

@@ -26,7 +26,7 @@ public class PreLoginFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
     	log.info("request : {}", request);
         // 로그인 POST 요청에만 동작
-        return !("/login".equals(request.getServletPath()) && "POST".equalsIgnoreCase(request.getMethod()));
+        return !("/loginProc".equals(request.getServletPath()) && "POST".equalsIgnoreCase(request.getMethod()));
     }
 
     @Override

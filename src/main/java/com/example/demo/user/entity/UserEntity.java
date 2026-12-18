@@ -43,6 +43,10 @@ public class UserEntity {
     // 계정 활성화 여부
     @Column(nullable = false)
     private boolean enabled = true;
+    
+    // 로그인 실패 횟수
+    @Column(nullable = false)
+    private int failedCount = 0;
 
     // 계정 만료 여부
 //    @Column(nullable = false)
