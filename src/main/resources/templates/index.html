@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Spring Security</title>
     <link rel="stylesheet" th:href="@{/css/site.css}">
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </head>
 <body th:with="authed=${#authorization.expression('isAuthenticated()')},
                admin=${#authorization.expression('hasRole(''ADMIN'')')}">

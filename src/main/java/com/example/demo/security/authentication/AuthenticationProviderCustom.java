@@ -3,6 +3,7 @@ package com.example.demo.security.authentication;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -35,8 +36,16 @@ public class AuthenticationProviderCustom implements AuthenticationProvider {
         log.info("인증 시도 - username : {}", username);
         log.info("인증 시도 - rawPassword : {}", rawPassword);
 
-        // DB에서 사용자 조회 (없으면 UsernameNotFoundException 발생)
-        UserDetails userDetails = userDetailsServiceCustom.loadUserByUsername(username);
+        UserDetails userDetails;
+        try {
+            userDetails = userDetailsServiceCustom.loadUserByUsername(username);
+        } catch (AuthenticationException e) {
+            throw e;    // UsernameNotFoundException 등 원래 인증 예외는 그대로 던짐
+        } catch (RuntimeException e) {
+            // DB 연결 실패 같은 시스템 오류 → 인증 예외로 감싸야 실패 핸들러로 감
+            log.error("사용자 조회 중 오류 - username : {}", username, e);
+            throw new InternalAuthenticationServiceException("사용자 조회 중 오류가 발생했습니다.", e);
+        }
         log.info("userDetails ::: {}", userDetails);
 
         // 1) 계정 잠금 검증을 먼저

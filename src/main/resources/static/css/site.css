@@ -50,6 +50,21 @@
     font-size: 12px;
 }
 
+/* 세션 남은 시간 (common.js 가 1초마다 갱신) */
+.session-timer {
+    color: #c3ced8;
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+.session-timer__value {
+    display: inline-block;
+    min-width: 4.2em;          /* 숫자가 줄어들 때 옆 버튼이 흔들리지 않게 폭 고정 */
+    color: #fff;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+}
+
 .btn-sm {
     height: 34px;
     padding: 0 14px;

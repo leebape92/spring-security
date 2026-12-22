@@ -2,10 +2,9 @@ package com.example.demo.security.handler;
 
 import java.io.IOException;
 
-import org.springframework.security.authentication.AccountExpiredException;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.CredentialsExpiredException;
 import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -53,10 +52,8 @@ public class LoginFailureHandlerCustom implements AuthenticationFailureHandler {
         	return "계정이 잠겨 있습니다.";
         } else if (exception instanceof DisabledException) {
         	return "계정이 비활성화 되어 있습니다.";
-        } else if (exception instanceof AccountExpiredException) {
-        	return "계정이 만료되었습니다.";
-        } else if (exception instanceof CredentialsExpiredException) {
-        	return "비밀번호가 만료되었습니다.";
+        } else if (exception instanceof InternalAuthenticationServiceException) {   // 추가
+            return "일시적인 오류가 발생했습니다. 잠시 후 다시 시도하세요.";
         }
         return "로그인에 실패했습니다.";
     }

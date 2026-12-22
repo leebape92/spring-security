@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>회원 관리</title>
     <link rel="stylesheet" th:href="@{/css/site.css}">
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 </head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
@@ -15,19 +16,30 @@
 
     <h2 th:text="|가입한 회원 ${#lists.size(users)}명|">가입한 회원</h2>
     <table class="table">
-        <thead>
-            <tr><th scope="col">번호</th><th scope="col">아이디</th><th scope="col">권한</th></tr>
-        </thead>
-        <tbody>
-            <tr th:each="u : ${users}">
-                <td class="num" th:text="${u.id}">1</td>
-                <td th:text="${u.username}">user</td>
-                <td><code th:text="${u.role} ?: '(없음)'">ROLE_USER</code></td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(users)}">
-                <td colspan="3">아직 가입한 회원이 없습니다.</td>
-            </tr>
-        </tbody>
+		<thead>
+		    <tr><th scope="col">번호</th>
+		    <th scope="col">아이디</th>
+		    <th scope="col">권한</th>
+		    <th scope="col">실패 횟수</th>
+		    <th scope="col">상태</th></tr>
+		</thead>
+		<tbody>
+		    <tr th:each="u : ${users}">
+		        <td class="num" th:text="${u.id}">1</td>
+		        <td th:text="${u.username}">user</td>
+		        <td><code th:text="${u.role} ?: '(없음)'">ROLE_USER</code></td>
+		        <td class="num" th:text="${u.failedCount}">0</td>
+		        <td>
+		            <span th:unless="${u.locked}">정상</span>
+		            <form th:if="${u.locked}" th:action="@{/admin/users/{id}/unlock(id=${u.id})}" method="post">
+		                잠김 <button type="submit">잠금 해제</button>
+		            </form>
+		        </td>
+		    </tr>
+		    <tr th:if="${#lists.isEmpty(users)}">
+		        <td colspan="5">아직 가입한 회원이 없습니다.</td>   <!-- 3 → 5 -->
+		    </tr>
+		</tbody>
     </table>
 </main>
 </body>

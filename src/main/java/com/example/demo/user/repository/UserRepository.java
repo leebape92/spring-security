@@ -29,5 +29,10 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 	@Query("update UserEntity u set u.failedCount = 0 where u.username = :username")
 	void resetFailedCount(@Param("username") String username);
 	
+	// 계정 잠금 해제 + 실패 횟수 초기화
+	@Modifying
+	@Query("update UserEntity u set u.locked = false, u.failedCount = 0 where u.id = :id")
+	int unlock(@Param("id") Long id);
+	
 	
 }

@@ -3,7 +3,12 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <body>
 
-<!-- 공용 헤더: th:replace="~{fragments/layout :: header}" -->
+<!-- 공용 스크립트: <head> 안에서 th:replace="~{fragments/layout :: scripts}" -->
+<th:block th:fragment="scripts">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
+    <script th:src="@{/js/common.js}" defer></script>
+</th:block>
+
 <header class="site-header" th:fragment="header">
     <div class="site-header__inner">
         <a class="flow__brand" th:href="@{/}">
@@ -28,6 +33,11 @@
         <div class="whoami" sec:authorize="isAuthenticated()">
             <span><span sec:authentication="name">user</span>님</span>
             <span class="role" th:each="authority : ${#authentication.authorities}" th:text="${authority.authority}">ROLE_USER</span>
+            <!-- 세션 남은 시간: 서버가 준 유지 시간(초)을 common.js 가 1초씩 줄여 표시. 화면 표시용이고 실제 만료 판단은 서버가 한다 -->
+            <span class="session-timer" th:if="${sessionTimeoutSeconds != null}" th:data-seconds="${sessionTimeoutSeconds}"
+                  title="요청이 없으면 이 시간 뒤 로그아웃됩니다">
+                세션 <span class="session-timer__value" th:text="|${sessionTimeoutSeconds / 60}:${#numbers.formatInteger(sessionTimeoutSeconds % 60, 2)}|">--:--</span>
+            </span>
             <form th:action="@{/logout}" method="post">
                 <button type="submit" class="btn-sm">로그아웃</button>
             </form>

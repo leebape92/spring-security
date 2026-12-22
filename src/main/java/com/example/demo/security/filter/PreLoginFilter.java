@@ -2,7 +2,11 @@ package com.example.demo.security.filter;
 
 import java.io.IOException;
 
+import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
+
+import com.example.demo.login.service.LoginRateLimiter;
+import com.example.demo.security.handler.LoginFailureHandlerCustom;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -21,13 +25,21 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class PreLoginFilter extends OncePerRequestFilter {
+	
+    private final LoginRateLimiter loginRateLimiter;
 
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-    	log.info("request : {}", request);
-        // 로그인 POST 요청에만 동작
-        return !("/loginProc".equals(request.getServletPath()) && "POST".equalsIgnoreCase(request.getMethod()));
+    public PreLoginFilter(LoginRateLimiter loginRateLimiter) {
+        this.loginRateLimiter = loginRateLimiter;
     }
+	
+	@Override
+	protected boolean shouldNotFilter(HttpServletRequest request) {
+	    boolean isLoginPost = "/loginProc".equals(request.getServletPath()) && "POST".equalsIgnoreCase(request.getMethod());
+
+	    log.info("isLoginPost={}, uri={}", isLoginPost, request.getRequestURI());
+	    
+	    return !isLoginPost;
+	}
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -35,10 +47,31 @@ public class PreLoginFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        // 예: IP 체크, CAPTCHA 검증, 요청 로깅 등을 여기에 추가
-        log.info("[PreLoginFilter] 로그인 시도 - IP : {}", request.getRemoteAddr());
-
+        String ip = request.getRemoteAddr();
+        log.info("[PreLoginFilter] 로그인 시도 - IP : {}", ip);
+        
+        
+        // 로그인 시도 검사
+        if (!loginRateLimiter.tryAcquire(ip)) {
+            reject(request, response, "로그인 시도가 너무 많습니다. 1분 후 다시 시도하세요.");
+            return;
+        }
+        
+        // 아이디, 비밀번호 검사
+        String username = request.getParameter("username");
+        String password = request.getParameter("password");
+        if (!StringUtils.hasText(username) || !StringUtils.hasText(password)) {
+            reject(request, response, "아이디와 비밀번호를 입력하세요.");
+            return;
+        }
+        
         // 다음 필터로 전달 (바로 다음이 UsernamePasswordAuthenticationFilter)
         filterChain.doFilter(request, response);
+    }
+
+    // 차단시 로그인화면에 로그인 시도가 너무 많습니다. 1분 후 다시 시도하세요. 출력
+    private void reject(HttpServletRequest request, HttpServletResponse response, String message) throws IOException {
+        request.getSession().setAttribute(LoginFailureHandlerCustom.LOGIN_ERROR_MESSAGE, message);
+        response.sendRedirect(request.getContextPath() + "/loginSecurity");
     }
 }

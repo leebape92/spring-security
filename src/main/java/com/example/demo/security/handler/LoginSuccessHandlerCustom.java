@@ -6,6 +6,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 
+import com.example.demo.login.service.LoginAttemptService;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -22,7 +24,10 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 public class LoginSuccessHandlerCustom extends SavedRequestAwareAuthenticationSuccessHandler {
 
-    public LoginSuccessHandlerCustom() {
+	private final LoginAttemptService loginAttemptService;
+    
+    public LoginSuccessHandlerCustom(LoginAttemptService loginAttemptService) {
+        this.loginAttemptService = loginAttemptService;
         setDefaultTargetUrl("/"); // 저장된 요청이 없을 때 이동할 곳
     }
 
@@ -31,7 +36,8 @@ public class LoginSuccessHandlerCustom extends SavedRequestAwareAuthenticationSu
                                         HttpServletResponse response,
                                         Authentication authentication)
             throws IOException, ServletException {
-
+    	
+    	loginAttemptService.loginSucceeded(authentication.getName());   //
     	log.info("request:::{}",request);
     	log.info("response:::{}",response);
     	log.info("authentication:::{}",authentication);

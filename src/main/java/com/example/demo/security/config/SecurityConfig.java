@@ -21,6 +21,7 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.util.matcher.AndRequestMatcher;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 
+import com.example.demo.login.service.LoginRateLimiter;
 import com.example.demo.security.filter.PreLoginFilter;
 import com.example.demo.security.handler.LoginFailureHandlerCustom;
 import com.example.demo.security.handler.LoginSuccessHandlerCustom;
@@ -38,6 +39,7 @@ public class SecurityConfig {
 
     private final LoginFailureHandlerCustom failureHandler;
     private final LoginSuccessHandlerCustom successHandler;
+    private final LoginRateLimiter loginRateLimiter;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -105,7 +107,7 @@ public class SecurityConfig {
             )
 
             // 로그인 처리 필터 직전에 실행되는 커스텀 필터
-            .addFilterBefore(new PreLoginFilter(), UsernamePasswordAuthenticationFilter.class)
+            .addFilterBefore(new PreLoginFilter(loginRateLimiter), UsernamePasswordAuthenticationFilter.class)
 
             .build();
     }
@@ -118,10 +120,16 @@ public class SecurityConfig {
      *   (Accept 가 "모든 타입" 와일드카드뿐인 요청은 화면 이동으로 보지 않는다 - 개발자도구, fetch, 이미지 등)
      */
     private RequestCache pageRequestCache() {
+    	// "Accept 헤더에 text/html이 있는 요청"을 고르는 조건
         MediaTypeRequestMatcher htmlRequest = new MediaTypeRequestMatcher(MediaType.TEXT_HTML);
+        
+        // 단, */* (아무거나) 는 판단에서 제외
         htmlRequest.setIgnoredMediaTypes(Set.of(MediaType.ALL));
-
+        
+        // 세션에 저장하는 기본 캐시를 만들고
         HttpSessionRequestCache requestCache = new HttpSessionRequestCache();
+        
+        // "GET 이면서(AND) ①②를 만족할 때만" 저장하도록 조건을 바꿈
         requestCache.setRequestMatcher(new AndRequestMatcher(
                 request -> HttpMethod.GET.matches(request.getMethod()),
                 htmlRequest

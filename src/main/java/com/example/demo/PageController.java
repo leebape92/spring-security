@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.example.demo.security.authentication.UserDetailsCustom;
 import com.example.demo.security.handler.LoginFailureHandlerCustom;
-import com.example.demo.user.service.UserService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -27,8 +26,6 @@ import lombok.RequiredArgsConstructor;
 @Controller
 @RequiredArgsConstructor
 public class PageController {
-
-    private final UserService userService;
 
     @GetMapping("/")
     public String index() {
@@ -66,16 +63,9 @@ public class PageController {
     @GetMapping("/mypage")
     public String myPage(@AuthenticationPrincipal UserDetailsCustom user, HttpSession session, Model model) {
         model.addAttribute("user", user.getUserEntity());
-        model.addAttribute("sessionTimeoutSeconds", session.getMaxInactiveInterval());
         return "mypage/mypage";
     }
 
-    /** 관리자 (ROLE_ADMIN) */
-    @GetMapping("/admin")
-    public String adminPage(Model model) {
-        model.addAttribute("users", userService.getUserList());
-        return "admin/admin";
-    }
 
     /**
      * 로그인은 했지만 권한이 부족할 때 시큐리티가 forward 하는 페이지.
