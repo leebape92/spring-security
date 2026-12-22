@@ -7,8 +7,6 @@ Spring Boot 서블릿 구조와 Spring Security 폼 로그인의 내부 동작�
 ![Spring Security](https://img.shields.io/badge/Spring%20Security-6.5.5-6DB33F)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1)
 
-> 작성자: [leebape92](https://github.com/leebape92)
-
 ## 목차
 
 - [무엇을 공부했나](#무엇을-공부했나)
